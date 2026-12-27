@@ -1,5 +1,7 @@
 # Elsewhere
 
+**[Download the ready-to-open journal](https://github.com/FTFSA/for-you-gpt/archive/refs/heads/standalone.zip)** · Extract the ZIP, then open the `index.html` inside it in a web browser. Everything runs offline.
+
 > The sun takes forty years to set here. I arrived with six minutes to spare.
 
 ![A red-cloaked traveler by the sea on Aurelia](src/art/aurelia.webp)
@@ -12,9 +14,9 @@ Use the thumbnails, arrow keys, or a swipe to change worlds. The corner icon hid
 
 Sound is optional. The browser builds a different soundscape for each world from filtered noise, oscillators and slowly changing envelopes. Discoveries stay in local browser storage when available, or in memory for the current visit.
 
-## Run locally
+## Develop from source
 
-Use Node.js 24 and npm. From the repository root, run
+The `index.html` on `main` loads source files through Vite. To work on the journal, use Node.js 24 and npm. From the repository root, run
 
 ```sh
 npm ci
