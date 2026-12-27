@@ -15,7 +15,7 @@ const beds: Record<Kind, [Layer, Layer]> = {
 
 export class Soundscape {
   private ctx = new AudioContext()
-  private output = this.ctx.createGain()
+  readonly output = this.ctx.createGain()
   private noise = this.ctx.createBuffer(2, this.ctx.sampleRate * 6, this.ctx.sampleRate)
   private release?: () => void
 
@@ -120,6 +120,41 @@ export class Soundscape {
     const now = this.ctx.currentTime
     this.tone(this.output, now, 2, hz, hz, 0.049)
     this.tone(this.output, now, 1.3, hz * 2.01, hz * 2.01, 0.012)
+  }
+
+  // The shortwave set shares the wind's noise buffer. Detuning raises the
+  // hiss and introduces a faint beating tone against the station's melody.
+  receiver() {
+    const ctx = this.ctx
+    const hiss = ctx.createBufferSource()
+    hiss.buffer = this.noise
+    hiss.loop = true
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.Q.value = 1.8
+    const noise = ctx.createGain()
+    const carrier = ctx.createOscillator()
+    const voice = ctx.createGain()
+    noise.gain.value = voice.gain.value = 0
+    hiss.connect(filter).connect(noise).connect(this.output)
+    carrier.connect(voice).connect(this.output)
+    hiss.start()
+    carrier.start()
+    return {
+      tune(strength: number, offset: number) {
+        const now = ctx.currentTime
+        noise.gain.setTargetAtTime(0.115 * (1 - strength), now, 0.04)
+        filter.frequency.setTargetAtTime(850 + 450 * Math.sin(offset * 0.22), now, 0.07)
+        carrier.frequency.setTargetAtTime(235 + 14 * Math.abs(offset), now, 0.05)
+        voice.gain.setTargetAtTime(0.035 * strength * (1 - strength), now, 0.04)
+      },
+      stop() {
+        noise.gain.setTargetAtTime(0, ctx.currentTime, 0.035)
+        voice.gain.setTargetAtTime(0, ctx.currentTime, 0.035)
+        hiss.stop(ctx.currentTime + 0.2)
+        carrier.stop(ctx.currentTime + 0.2)
+      },
+    }
   }
 
   close() {

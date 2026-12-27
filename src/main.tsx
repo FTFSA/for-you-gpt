@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, BookOpen, Maximize, Minimize, MoveRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Maximize, Minimize, MoveRight, Telescope } from 'lucide-react'
 import { worlds, numberLabel, type Observation } from './worlds'
 import { Compass, Star, Waveform } from './Marks'
 import { Journal, type Page } from './Journal'
@@ -8,6 +8,7 @@ import { Atmosphere } from './Atmosphere'
 import { Soundscape } from './sound'
 import './styles.css'
 import './journal.css'
+import { Observatory, getRoom, navigate, useNightBook } from './night/Observatory'
 
 const storageKey = 'elsewhere.field-notes.v1'
 const allTitles = new Set(worlds.flatMap(world => world.notes.map(note => note.title)))
@@ -45,6 +46,8 @@ function useNotebook() {
 }
 
 function App() {
+  const [room, setRoom] = useState(getRoom)
+  const nightBook = useNightBook()
   const [current, setCurrent] = useState(0)
   const [page, setPage] = useState<Page | null>(null)
   const [immersive, setImmersive] = useState(false)
@@ -55,10 +58,20 @@ function App() {
   const audio = useRef<Soundscape | null>(null)
   const expand = useRef<HTMLButtonElement>(null)
   const world = worlds[current]
+  const atmosphere = room ? (room === 'ferry' ? 'coast' : 'night') : world.atmosphere
 
   useEffect(() => {
-    audio.current?.change(world.atmosphere)
-  }, [world])
+    function route() {
+      setPage(null)
+      setRoom(getRoom())
+    }
+    window.addEventListener('hashchange', route)
+    return () => window.removeEventListener('hashchange', route)
+  }, [])
+
+  useEffect(() => {
+    audio.current?.change(atmosphere)
+  }, [atmosphere])
 
   useEffect(() => {
     const onFullscreen = () => {
@@ -88,30 +101,36 @@ function App() {
     }
   }
 
-  async function toggleSound() {
+  function listen() {
+    if (audio.current) return audio.current
     setSoundError(false)
+    try {
+      const sound = new Soundscape()
+      audio.current = sound
+      setPlaying(true)
+      void sound.start(atmosphere).catch(() => {
+        if (audio.current !== sound) return
+        toggleSound()
+        setSoundError(true)
+      })
+      return sound
+    } catch {
+      setSoundError(true)
+      return null
+    }
+  }
+
+  function toggleSound() {
     if (audio.current) {
       audio.current.close()
       audio.current = null
       setPlaying(false)
-      return
-    }
-
-    try {
-      const sound = new Soundscape()
-      audio.current = sound
-      await sound.start(world.atmosphere)
-      if (audio.current === sound) setPlaying(true)
-    } catch {
-      audio.current?.close()
-      audio.current = null
-      setSoundError(true)
-    }
+    } else listen()
   }
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (page || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (room || page || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if (event.key === 'ArrowLeft') visit(current - 1)
       if (event.key === 'ArrowRight') visit(current + 1)
       if (event.key === 'Escape' && immersive) toggleView()
@@ -138,6 +157,19 @@ function App() {
     touch.current = null
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) visit(current + (dx > 0 ? -1 : 1))
   }
+
+  const soundTool = <>
+    <button className="tool sound" onClick={toggleSound} aria-label="Sound" aria-pressed={playing}>
+      <Waveform on={playing} />
+      <span className="sound-label">Sound {playing ? 'on' : 'off'}</span>
+    </button>
+    {soundError && <p className="sound-error" role="status">Audio is unavailable in this browser.</p>}
+  </>
+
+  if (room) return <Observatory
+    room={room} book={nightBook} collected={collected} soundTool={soundTool}
+    listen={listen} sound={playing ? audio.current : null}
+  />
 
   return (
     <main
@@ -191,13 +223,12 @@ function App() {
         <header className="masthead">
           <div className="brand"><Compass />Elsewhere</div>
           <div className="tools">
-            <button className="tool sound" onClick={toggleSound} aria-label="Sound" aria-pressed={playing}>
-              <Waveform on={playing} />
-              <span className="sound-label">Sound {playing ? 'on' : 'off'}</span>
+            <button className="tool to-night" aria-label="Observatory" onClick={() => navigate('observatory')}>
+              <Telescope size={21} /><span>Observatory</span>
             </button>
-            {soundError && <p className="sound-error" role="status">Audio is unavailable in this browser.</p>}
-            <button className="tool" aria-haspopup="dialog" onClick={() => setPage({ kind: 'index' })}>
-              <BookOpen size={20} /> Journal
+            {soundTool}
+            <button className="tool atlas-book" aria-label="Journal" aria-haspopup="dialog" onClick={() => setPage({ kind: 'index' })}>
+              <BookOpen size={20} /><span>Journal</span>
             </button>
             <span className="divider" />
             <button ref={expand} className="tool expand" aria-label="View full landscape" title="View full landscape" onClick={toggleView}>

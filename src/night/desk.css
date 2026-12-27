@@ -1,0 +1,114 @@
+.room-desk::before { opacity: .31; }
+.desk-work {
+  max-width: 1150px;
+  width: min(91vw, max(550px, 135dvh - 380px));
+  min-height: calc(100dvh - var(--nav));
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0 var(--foot);
+  text-align: center;
+}
+.night .desk-work .small-caps { font: 640 11px/1.3 'DM Sans', sans-serif; letter-spacing: .22em; }
+.chart-name {
+  background: none;
+  width: 100%;
+  max-width: 790px;
+  text-align: center;
+  color: #fff6e3;
+  font: 390 clamp(33px, min(5.2dvh, 5vw), 61px)/1.1 var(--serif);
+  letter-spacing: -.033em;
+  padding: 6px 0 0;
+  border: none;
+  outline: 0;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid transparent;
+}
+.chart-name::placeholder { opacity: .94; color: inherit; }
+.chart-name:focus { border-color: #ffdd9e75; }
+.desk-hint, .paper-status { color: #dee6e6c9; font-size: 15px; }
+.desk-hint { margin: 6px 0 clamp(20px, 3.2dvh, 38px); text-wrap: balance; line-height: 1.5; }
+.paper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.85;
+  border: 1px solid #dfbf8570;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: crosshair;
+  background: linear-gradient(#03122185, #01223477), var(--sky) center / cover;
+  box-shadow: inset 0 0 59px 8px #000b, 0 8px 35px #0003;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.paper:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #f4d38b44;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.guides {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  top: 50%;
+  translate: 0 -50%;
+  background: repeating-radial-gradient(circle, transparent 0 calc(4.79% - 1px), #ffe6b729 4.79%, transparent calc(4.79% + 1px)),
+              repeating-conic-gradient(#ffe6b732 0 .11deg, transparent .14deg 15deg);
+  pointer-events: none;
+}
+.paper > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drawn, .pen { position: absolute; translate: -50% -50%; color: #ffefa6; pointer-events: none; }
+.drawn { transition: color .22s; }
+.drawn svg { filter: drop-shadow(0 0 5px #ffe2a6) drop-shadow(0 0 10px #ffbd51); transition: transform .24s; }
+.drawn small { position: absolute; left: 102%; bottom: 76%; font-size: 10px; }
+.drawn.playing-note { color: white; }
+.drawn.playing-note svg { transform: scale(2.2); }
+.pen { display: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid; }
+.paper:focus-visible .pen { display: grid; place-items: center; }
+.pen::before { content: '+'; }
+.paper-status { display: flex; width: 100%; gap: 20px; align-items: center; font-size: 13px; }
+.paper-status span { margin-right: auto; font-variant-numeric: tabular-nums; }
+.paper-status button { display: flex; align-items: center; gap: 6px; min-height: 46px; }
+.paper-status button:enabled:hover { color: var(--gold); }
+.print-controls { display: flex; gap: 12px; margin-top: clamp(5px, 1.8dvh, 25px); }
+.print-controls .cream { min-width: 115px; }
+.desk-work [role="alert"] { margin-top: 12px; }
+@media (max-width: 640px) {
+  .night .desk-work .small-caps { font-size: 10px; gap: 9px; margin-bottom: 12px; }
+  .chart-name { font-size: 7.7vw; }
+  .desk-hint { font-size: 14px; max-width: 275px; margin-top: 10px; }
+  .paper { aspect-ratio: auto; height: clamp(195px, min(46dvh, 100dvh - 358px), 490px); }
+  .guides { width: 145%; left: -22.5%; }
+  .print-controls { gap: 7px; }
+  .print-controls .night-btn { padding-inline: 3vw; font-size: 12px; gap: 6px; min-width: auto; }
+  .paper-status { gap: 11px; font-size: 12px; }
+  .paper-status button { gap: 4px; }
+}
+@media (max-width: 370px) {
+  .paper-status button svg { display: none; }
+  .print-controls .night-btn { padding-inline: 9px; }
+  .print-controls .cream svg { display: none; }
+}
+@media (min-width: 641px) and (max-height: 720px) {
+  .desk-hint { margin-bottom: 12px; }
+  .desk-work .small-caps { display: none; }
+  .desk-work { width: min(88vw, 95dvh); }
+  .print-controls { margin-top: 0; }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .desk-work { width: 94%; display: grid; grid-template-columns: minmax(0, 1fr) 32vw; gap: 4px 3vw; }
+  .night .desk-work .small-caps { display: none; }
+  .paper { grid-row: 1 / 4; width: 100%; height: 64dvh; aspect-ratio: auto; }
+  .paper-status { grid-row: 4; }
+  .chart-name { font-size: 2.85vw; }
+  .desk-hint { margin: 0; font-size: 13px; }
+  .print-controls { flex-direction: column; margin: 0 auto; gap: 7px; }
+  .print-controls .night-btn { min-height: 37px; }
+}
